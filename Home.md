@@ -2,7 +2,15 @@ Welcome to the docker.osgi wiki!
 
 Service Discovery in Docker
 
-The Docker daemon offers a very neat introspection API. Using simple JSON HTTP calls, we can find out exactly what is running on a host. Let's look at an example:
+The Docker daemon offers a very neat introspection API. Using simple JSON HTTP calls, we can find out exactly what is running on a host. Let's look at an example.
+
+If I run the standard mysql docker container, I can run it like this:
+
+```
+docker run -e MYSQL_ROOT_PASSWORD=mysecretpassword -P mysql
+```
+
+
 ```
 {
   "AppArmorProfile" : "",
@@ -71,7 +79,6 @@ The Docker daemon offers a very neat introspection API. Using simple JSON HTTP c
   "Id" : "e56f7ca2438f6b84e06ee1439049b1c6b46a5dafc97708d3da92db906f66ce43",
   "Image" : "e93afb6a83e9df759e58f73804d2a7531ade4babeae6a3961e636885d97c2173",
   "MountLabel" : "",
-  "Name" : "/some-mysql",
   "NetworkSettings" : {
     "Bridge" : "docker0",
     "Gateway" : "172.17.42.1",
