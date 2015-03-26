@@ -55,3 +55,13 @@ public class MySQLInstance implements DataSourceFactory {
 In this piece of Java code we state that we are a component (=service) that *requires* configuration with pid "docker.osgi.mysql" and it will expose an DataSourceFactory interface to the service bus.
 
 Note that there will be an instance for each available configuration object. If a configuration object gets retracted, the service will be deactivated.
+
+So this solves our problem: The only thing the bridge needs to do is:
+ - Figure out the pid to use (At this point I use "docker.osgi.<SERVICE_NAME>)
+ - Extract the properties from the environment variables
+ - Create a configuration object
+
+Note that the bridge does not know if or when some service will accept those configuration objects, nor does it care. The configuration object will happily float around in an unbound state until somebody is interested.
+
+Finally the bridge has the resposibility to unregister the configuration objects when the service disappears. At this point that means that the container supplying the service is stopped. The configuration admin service will then stop any services bound to that configuration object.
+
