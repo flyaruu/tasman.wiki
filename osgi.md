@@ -21,4 +21,37 @@ So here we express our interest in a DataSourceFactory object with tag 'test'. F
 
 This works pretty well from the consumers point of view, we can't make it much easier than this, but this is still pretty unwieldy from the service provider's point of view.
 
-We are still missing a piece, though. Often we aren't just looking
+Let's take a step back. In the previous page we had a mysql service with some properties:
+
+ - It is running on the docker host's ip, let's say 127.0.0.1, on port 49212
+ - It is tagged with 'app1' and 'test'
+
+So we can now make a 'bridge' between the Docker JSON API and the OSGi service registry. We could instantiate an appropriate object (I guess a MySqlDataSourceFactory or something from the mysql Java driver) set all the right properties and we will have a working database connection.
+
+It works, but it does create a problem: This approach requires the 'bridge' to know what MySQL is. It needs to have a MySQL driver and know how to use it.
+
+This is unacceptable. There is no way the bridge can know which services there can be (or will be) and how to deal with them in Java. Also there might be different ways to interact with a service. For example, if I am using an ElasticSearch indexer, I could use a specific ElasticSearch driver, but as it simply speaks HTTP, a simple HTTP connection might be easier in some cases.
+
+In sort: We will need to decouple this, and OSGi has the perfect tool for this: the Configuration Admin.
+
+This standard service in OSGi introduces the notion of configuration. A service (remember: Can be any Java object) can be bound to a configuration object, which is basically a persistent id (or 'pid') and a general key value map.
+
+Cutting some corners but in essence: A service can indicate that it needs configuration data and that it has a certain persistent id. When the appropriate configuration is available, the OSGi runtime will instantiate the service and associate it with that configuration.
+
+```
+@Component(name="docker.osgi.mysql", configurationPolicy=ConfigurationPolicy.REQUIRE, service={DataSourceFactory.class})
+public class MySQLInstance implements DataSourceFactory {
+
+	@Activate
+	public void activate(Map<String,Object> properties) {
+		String host = (String)properties.get("host.ip");
+	    int port =  Integer.parseInt((String) properties.get("host.port"));
+	    // initialize database connection
+	    // .. do stuff
+	}
+...
+}
+```
+In this piece of Java code we state that we are a component (=service) that *requires* configuration with pid "docker.osgi.mysql" and it will expose an DataSourceFactory interface to the service bus.
+
+Note that there will be an instance for each available configuration object. If a configuration object gets retracted, the service will be deactivated.
