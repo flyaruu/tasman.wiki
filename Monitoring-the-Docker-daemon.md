@@ -1,6 +1,6 @@
 Service Discovery using the Docker API
 
-This part is loosely based on Jeff Linsay's excellent blog [here](http://progrium.com/blog/2014/09/10/automatic-docker-service-announcement-with-registrator/)
+This part is loosely based on Jeff Lindsay's excellent blog [here](http://progrium.com/blog/2014/09/10/automatic-docker-service-announcement-with-registrator/)
 
 On any host running Docker containers there is a Docker daemon process. This Docker daemon offers a very nice API using simple JSON HTTP calls. All docker functions are exposed through this API (starting, stopping, building, etc.) but for service discovery I'll just use it as a 'read-only' source: We'll just use it to do discover what is running. Let's look at an example.
 
